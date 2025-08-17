@@ -17,6 +17,7 @@ bevy-trait-query-impl.workspace = true
 tracing.workspace = true
 bevy_ecs.workspace = true
 bevy_app = { workspace = true, optional = true}
+nonmax.workspace = true
 
 [dev-dependencies]
 criterion.workspace = true

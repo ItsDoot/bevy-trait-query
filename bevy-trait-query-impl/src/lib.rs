@@ -155,22 +155,24 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
 
             const IS_READ_ONLY: bool = true;
 
-            type Item<'__w> = #my_crate::ReadTraits<'__w, #trait_object>;
+            type Item<'__w, '__s> = #my_crate::ReadTraits<'__w, #trait_object>;
 
             #[inline]
-            fn shrink<'wlong: 'wshort, 'wshort>(
-                item: Self::Item<'wlong>,
-            ) -> Self::Item<'wshort> {
+            fn shrink<'wlong: 'wshort, 'wshort, 's>(
+                item: Self::Item<'wlong, 's>,
+            ) -> Self::Item<'wshort, 's> {
                 item
             }
 
             #[inline]
-            unsafe fn fetch<'w>(
+            unsafe fn fetch<'w, 's>(
+                state: &'s Self::State,
                 fetch: &mut Self::Fetch<'w>,
                 entity: #imports::Entity,
                 table_row: #imports::TableRow,
-            ) -> Self::Item<'w> {
+            ) -> Self::Item<'w, 's> {
                 <#my_crate::All<&#trait_object> as #imports::QueryData>::fetch(
+                    state,
                     fetch,
                     entity,
                     table_row,
@@ -188,9 +190,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             type State = #my_crate::TraitQueryState<#trait_object>;
 
             #[inline]
-            unsafe fn init_fetch<'w>(
+            unsafe fn init_fetch<'w, 's>(
                 world: #imports::UnsafeWorldCell<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 last_run: #imports::Tick,
                 this_run: #imports::Tick,
             ) -> Self::Fetch<'w> {
@@ -205,9 +207,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             const IS_DENSE: bool = <#my_crate::All<&#trait_object> as #imports::WorldQuery>::IS_DENSE;
 
             #[inline]
-            unsafe fn set_archetype<'w>(
+            unsafe fn set_archetype<'w, 's>(
                 fetch: &mut Self::Fetch<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 archetype: &'w #imports::Archetype,
                 tables: &'w #imports::Table,
             ) {
@@ -217,9 +219,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             }
 
             #[inline]
-            unsafe fn set_table<'w>(
+            unsafe fn set_table<'w, 's>(
                 fetch: &mut Self::Fetch<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 table: &'w #imports::Table,
             ) {
                 <#my_crate::All<&#trait_object> as #imports::WorldQuery>::set_table(fetch, state, table);
@@ -228,7 +230,7 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             #[inline]
             fn update_component_access(
                 state: &Self::State,
-                access: &mut #imports::FilteredAccess<#imports::ComponentId>,
+                access: &mut #imports::FilteredAccess,
             ) {
                 <#my_crate::All<&#trait_object> as #imports::WorldQuery>::update_component_access(
                     state, access,
@@ -265,24 +267,26 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
         {
             type ReadOnly = &'__a #trait_object;
 
-            type Item<'__w> = #my_crate::WriteTraits<'__w, #trait_object>;
+            type Item<'__w, '__s> = #my_crate::WriteTraits<'__w, #trait_object>;
 
             const IS_READ_ONLY: bool = false;
 
             #[inline]
-            fn shrink<'wlong: 'wshort, 'wshort>(
-                item: Self::Item<'wlong>,
-            ) -> Self::Item<'wshort> {
+            fn shrink<'wlong: 'wshort, 'wshort, 's>(
+                item: Self::Item<'wlong, 's>,
+            ) -> Self::Item<'wshort, 's> {
                 item
             }
 
             #[inline]
-            unsafe fn fetch<'w>(
+            unsafe fn fetch<'w, 's>(
+                state: &'s Self::State,
                 fetch: &mut Self::Fetch<'w>,
                 entity: #imports::Entity,
                 table_row: #imports::TableRow,
-            ) -> Self::Item<'w> {
+            ) -> Self::Item<'w, 's> {
                 <#my_crate::All<&mut #trait_object> as #imports::QueryData>::fetch(
+                    state,
                     fetch,
                     entity,
                     table_row,
@@ -297,9 +301,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             type State = #my_crate::TraitQueryState<#trait_object>;
 
             #[inline]
-            unsafe fn init_fetch<'w>(
+            unsafe fn init_fetch<'w, 's>(
                 world: #imports::UnsafeWorldCell<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 last_run: #imports::Tick,
                 this_run: #imports::Tick,
             ) -> Self::Fetch<'w> {
@@ -314,9 +318,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             const IS_DENSE: bool = <#my_crate::All<&mut #trait_object> as #imports::WorldQuery>::IS_DENSE;
 
             #[inline]
-            unsafe fn set_archetype<'w>(
+            unsafe fn set_archetype<'w, 's>(
                 fetch: &mut Self::Fetch<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 archetype: &'w #imports::Archetype,
                 table: &'w #imports::Table,
             ) {
@@ -326,9 +330,9 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             }
 
             #[inline]
-            unsafe fn set_table<'w>(
+            unsafe fn set_table<'w, 's>(
                 fetch: &mut Self::Fetch<'w>,
-                state: &Self::State,
+                state: &'s Self::State,
                 table: &'w #imports::Table,
             ) {
                 <#my_crate::All<&mut #trait_object> as #imports::WorldQuery>::set_table(fetch, state, table);
@@ -337,7 +341,7 @@ fn impl_trait_query(arg: TokenStream, item: TokenStream) -> Result<TokenStream2>
             #[inline]
             fn update_component_access(
                 state: &Self::State,
-                access: &mut #imports::FilteredAccess<#imports::ComponentId>,
+                access: &mut #imports::FilteredAccess,
             ) {
                 <#my_crate::All<&mut #trait_object> as #imports::WorldQuery>::update_component_access(
                     state, access,
